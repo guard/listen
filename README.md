@@ -118,6 +118,9 @@ listener.stop        # stop both listening to changes and processing them
 
   Note: While paused, `listen` keeps on collecting changes in the background - to clear them, call `stop`.
 
+After `stop`, calling `start` on the same listener raises `ArgumentError`.
+To watch again, create a new listener with `Listen.to` and call `start` on it.
+
   Note: You should keep track of all started listeners and `stop` them properly on finish.
 
 ### Ignore / ignore!
