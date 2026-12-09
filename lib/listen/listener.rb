@@ -98,7 +98,9 @@ module Listen
       end
     end
 
-    # Stops both listening for events and processing them
+    # Stops both listening for events and processing them.
+    # To watch again after stopping, create a new listener with {Listen.to}.
+    # Calling {#start} on a stopped listener raises ArgumentError.
     def stop
       transition :stopped
     end
