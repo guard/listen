@@ -397,6 +397,24 @@ INFO -- : listen: final changes: {:modified=>[], :added=>["/home/me/foo"], :remo
 ```
 "raw changes" contains changes collected during the :wait_for_delay and :latency intervals, while "final changes" is what listen decided are relevant changes (for better editor support).
 
+#### Linux startup fails with `Permission denied @ dir_initialize`
+
+The inotify adapter opens subdirectories recursively when it sets up watches.
+An unreadable directory, including the target of a symlink, can cause
+`listener.start` to raise `Errno::EACCES`. Listen sets up these watches before
+applying the `:ignore` event filter.
+
+If you only need changes from readable subdirectories, pass them directly to
+`Listen.to`. For example, watch `project/app` and `project/config` when another
+directory under `project` is unreadable.
+
+```ruby
+listener = Listen.to('project/app', 'project/config') do |_modified, added, _removed|
+  puts added
+end
+listener.start
+```
+
 ## Performance
 
 If `listen` seems slow or unresponsive, make sure you're not using the Polling adapter (you should see a warning upon startup if you are).
