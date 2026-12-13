@@ -74,6 +74,24 @@ $ rm b.txt c.txt
 {:modified=>[], :added=>[], :removed=>["/srv/app/b.txt", "/srv/app/c.txt"]}
 ```
 
+### Watching newly created subdirectories
+
+Listen watches directories recursively. If logs arrive in a new local directory
+each hour, start one listener on the existing log directory and use the `added`
+paths in the callback. Change the path in the example above to `/srv/app/log`
+and create a batch after the listener starts.
+
+```
+$ cd /srv/app/log
+$ mkdir -p 2026/12/13/09
+$ touch 2026/12/13/09/batch.txt
+{:modified=>[], :added=>["/srv/app/log/2026/12/13/09/batch.txt"], :removed=>[]}
+```
+
+The same listener picks up files in the next hour's directory. Watch `/srv/app/log`
+directly because the [default ignore patterns](#ignore--ignore) skip `log/` at the
+top level when you watch `/srv/app`.
+
 ## Usage
 
 Call `Listen.to` with one or more directories and the "changes" callback passed as a block.
