@@ -14,8 +14,8 @@ module Listen
   @listeners = Queue.new
 
   class << self
-    # Listens to file system modifications on a either single directory or
-    # multiple directories.
+    # Watches one or more directories recursively, including subdirectories
+    # created after the listener starts. Ignore patterns still apply.
     #
     # @param (see Listen::Listener#new)
     #
