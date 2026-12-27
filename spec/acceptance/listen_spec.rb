@@ -229,6 +229,18 @@ RSpec.describe 'Listen', acceptance: true do
                   rm_rf 'dir1/subdir1'
                 end).to eq expected
               end
+
+              it 'listens to the files of a renamed directory' do
+                expected = {
+                  modified: [],
+                  added:    %w[dir1/subdir3/file.rb dir1/subdir3/subdir2/file.rb],
+                  removed:  %w[dir1/subdir1/file.rb dir1/subdir1/subdir2/file.rb]
+                }
+
+                expect(wrapper.listen do
+                  mv 'dir1/subdir1', 'dir1/subdir3'
+                end).to eq expected
+              end
             end
 
             context 'with .bundle dir ignored by default' do
