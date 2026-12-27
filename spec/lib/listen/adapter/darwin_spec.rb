@@ -79,4 +79,18 @@ RSpec.describe Adapter::Darwin do
       it { should eq 1234 }
     end
   end
+
+  describe 'FSEvents path encoding' do
+    let(:dir1) { Pathname.new('/foo/dir1') }
+
+    it 'queues a UTF-8 relative path for a binary-encoded FSEvents path' do
+      allow(config).to receive(:queue).and_return(queue)
+      allow(config).to receive(:silencer).and_return(silencer)
+      relative_path = "caf\u00e9"
+      subject.configure
+
+      expect(subject).to receive(:_queue_change).with(:dir, dir1, relative_path, recursive: true)
+      subject.send(:_process_changes, ["#{dir1}/#{relative_path}/".b])
+    end
+  end
 end

@@ -51,6 +51,11 @@ module Listen
 
       def _process_changes(dirs)
         dirs.each do |dir|
+          if dir.encoding == Encoding::BINARY
+            # rb-fsevent delivers UTF-8 filesystem paths as binary strings.
+            utf8_path = dir.dup.force_encoding(Encoding::UTF_8)
+            dir = utf8_path if utf8_path.valid_encoding?
+          end
           dir = Pathname.new(dir.sub(%r{/$}, ''))
 
           @callbacks.each do |watched_dir, callback|
