@@ -248,6 +248,29 @@ RSpec.describe Directory do
           described_class.scan(snapshot, '.', options)
         end
       end
+
+      context 'with dir replaced by a file' do
+        let(:rel_path) { fake_path('subdir', children: []) }
+
+        before do
+          allow(Pathname).to receive(:new).with('subdir').and_return(rel_path)
+          allow(rel_path).to receive(:+).with('file.rb') { 'subdir/file.rb' }
+          allow(rel_path).to receive(:+).with('subdir') { 'subdir/subdir' }
+          fake_children(self, subdir) { fail Errno::ENOTDIR }
+        end
+
+        it 'snapshots changes for file, subdir & the new file' do
+          expect(snapshot).to receive(:invalidate).
+            with(:file, 'subdir/file.rb', {})
+
+          expect(snapshot).to receive(:invalidate).
+            with(:dir, 'subdir/subdir', { recursive: true })
+
+          expect(snapshot).to receive(:invalidate).with(:file, 'subdir', {})
+
+          described_class.scan(snapshot, 'subdir', options)
+        end
+      end
     end
 
     context 'with empty record' do

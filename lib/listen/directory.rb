@@ -55,9 +55,8 @@ module Listen
       record.unset_path(rel_path)
       _async_changes(snapshot, Pathname.new(rel_path), previous, options)
     rescue Errno::ENOTDIR
-      # TODO: path not tested
       record.unset_path(rel_path)
-      _async_changes(snapshot, path, previous, options)
+      _async_changes(snapshot, Pathname.new(rel_path), previous, options)
       _change(snapshot, :file, rel_path, options)
     rescue
       Listen.logger.warn do

@@ -19,6 +19,8 @@ module Listen
     def add_dir(rel_path)
       if !empty_dirname?(rel_path.to_s)
         @tree[rel_path.to_s]
+        dirname, basename = Pathname(rel_path).split.map(&:to_s)
+        @tree[dirname][basename] ||= {} if !empty_dirname?(dirname)
       end
     end
 

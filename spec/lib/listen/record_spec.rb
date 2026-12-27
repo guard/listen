@@ -98,7 +98,7 @@ RSpec.describe Listen::Record do
 
     it 'correctly sets new directory data' do
       record.add_dir('path/subdir')
-      expect(record_tree(record)).to eq('path/subdir' => {})
+      expect(record_tree(record)).to eq('path' => { 'subdir' => {} }, 'path/subdir' => {})
     end
 
     it 'sets path and keeps old data not overwritten' do
@@ -109,7 +109,7 @@ RSpec.describe Listen::Record do
       record.add_dir('path/subdir')
 
       watched = record_tree(record)
-      expect(watched.keys).to eq ['path/subdir']
+      expect(watched.keys).to eq ['path/subdir', 'path']
       expect(watched['path/subdir'].keys).to eq %w[file.rb file2.rb]
 
       subdir = watched['path/subdir']
@@ -247,7 +247,15 @@ RSpec.describe Listen::Record do
 
       context 'with empty path/subdir' do
         before { record.add_dir('path/subdir') }
-        it { should be_empty }
+        it { should eq('subdir' => {}) }
+      end
+
+      context 'with path/link recorded as a file and as a dir' do
+        before do
+          record.update_file('path/link', mtime: 1.1)
+          record.add_dir('path/link')
+        end
+        it { should eq('link' => { mtime: 1.1 }) }
       end
 
       context 'with path/subdir with file' do
@@ -255,7 +263,7 @@ RSpec.describe Listen::Record do
           record.add_dir('path/subdir')
           record.update_file('path/subdir/file.rb', mtime: 1.1)
         end
-        it { should be_empty }
+        it { should eq('subdir' => {}) }
       end
 
       context 'with path renamed to file' do
@@ -263,7 +271,7 @@ RSpec.describe Listen::Record do
           record.add_dir('path/subdir')
           record.update_file('path', mtime: 1.1)
         end
-        it { should be_empty }
+        it { should eq('subdir' => {}) }
       end
     end
   end
@@ -330,7 +338,7 @@ RSpec.describe Listen::Record do
         record.build
         expect(record_tree(record)).
           to eq(
-            'dir1' => {},
+            'dir1' => { 'foo' => {} },
             'dir1/foo' => { 'bar' => { mtime: 2.3, mode: 0755, size: 42 } },
             'dir2' => {}
           )
@@ -354,8 +362,8 @@ RSpec.describe Listen::Record do
         record.build
         expect(record_tree(record)).
           to eq(
-            'dir1' => {},
-            'dir1/foo' => {},
+            'dir1' => { 'foo' => {} },
+            'dir1/foo' => { 'bar' => {}, 'baz' => {} },
             'dir1/foo/bar' => {},
             'dir1/foo/baz' => {},
             'dir2' => {}
